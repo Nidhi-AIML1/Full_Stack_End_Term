@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeRace — Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="leaderboard.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="logo-box">⌨️</span>
+            <span class="logo-text">TypeRace</span>
+        </div>
+
+        <div class="nav-section">PLAY</div>
+        <nav class="side-nav">
+            <a class="side-link" href="../room/index.html">▦ Arena</a>
+            <a class="side-link" href="../realtime/realtime.html">⚡ Live Race</a>
+            <a class="side-link" href="../scoring/scoring.html">⏱️ Solo Practice</a>
+        </nav>
+
+        <div class="nav-section" style="margin-top: 18px;">LEADERBOARD</div>
+        <nav class="side-nav">
+            <button id="nav-global" class="side-link side-btn active">🌐 Global</button>
+            <button id="nav-local" class="side-link side-btn">📍 Local</button>
+            <div id="local-submenu" class="submenu">
+                <button id="sub-room" class="sub-link active">• Room</button>
+                <button id="sub-offline" class="sub-link">• Offline (Solo)</button>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-wrap">
+        <header class="topbar">
+            <div class="status-inline"><span class="dot-green"></span> Arena online</div>
+            <div id="user-badge" class="user-pill">Guest</div>
+        </header>
+
+        <main class="content">
+            <!-- GLOBAL LEADERBOARD -->
+            <section id="view-global">
+                <div id="podium-grid" class="podium-grid hidden"></div>
+
+                <div class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Global Leaderboard</h2>
+                            <p class="muted" style="font-size:0.85rem;">All verified multiplayer &amp; permanent solo scores.</p>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn-sm period-btn active" data-period="daily">Daily</button>
+                            <button class="btn-sm period-btn" data-period="weekly">Weekly</button>
+                            <button class="btn-sm period-btn" data-period="monthly">Monthly</button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>ID</th>
+                            <th>Name (Account)</th>
+                            <th>Room No</th>
+                            <th>WPM</th>
+                            <th>Accuracy</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+                        </thead>
+                        <tbody id="global-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- LOCAL LEADERBOARD (Room / Offline) -->
+            <section id="view-local" class="hidden">
+                <div class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 id="local-title">Local — Room Leaderboard</h2>
+                            <p id="local-subtitle" class="muted" style="font-size:0.85rem;"></p>
+                        </div>
+                        <div id="room-filter-bar" class="search-row">
+                            <input type="text" id="local-room-code" placeholder="Room Code (e.g. TR7K2M)" style="text-transform:uppercase;">
+                            <button id="btn-load-room-lb" class="btn-amber">Load Room</button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>ID</th>
+                            <th>Name (Account)</th>
+                            <th>Room No</th>
+                            <th>WPM</th>
+                            <th>Accuracy</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+                        </thead>
+                        <tbody id="local-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- MY PROFILE -->
+            <section class="card">
+                <div class="section-header">
+                    <h2>My Profile</h2>
+                    <div class="search-row">
+                        <input type="text" id="profile-username" placeholder="Enter username">
+                        <button id="btn-load-profile" class="btn-amber">Load</button>
+                    </div>
+                </div>
+
+                <div id="profile-stats" class="stats-grid hidden">
+                    <div class="stat-box"><span class="label">Username</span><strong id="prof-name">-</strong></div>
+                    <div class="stat-box"><span class="label">Total Races</span><strong id="prof-races">0</strong></div>
+                    <div class="stat-box"><span class="label">Average WPM</span><strong id="prof-avg-wpm">0</strong></div>
+                    <div class="stat-box"><span class="label">Best WPM</span><strong id="prof-best-wpm">0</strong></div>
+                    <div class="stat-box"><span class="label">Avg Accuracy</span><strong id="prof-avg-acc">0%</strong></div>
+                </div>
+
+                <table class="data-table" style="margin-top: 16px;">
+                    <thead>
+                    <tr>
+                        <th>Race ID</th>
+                        <th>WPM</th>
+                        <th>Accuracy</th>
+                        <th>Status</th>
+                        <th>Date &amp; Time</th>
+                    </tr>
+                    </thead>
+                    <tbody id="profile-history-body"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="leaderboard.js"></script>
+</body>
+</html>

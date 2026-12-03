@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeRace — Multiplayer Typing Arena</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="logo">⌨️</span>
+        <span>TypeRace</span>
+        <span class="badge">ARENA</span>
+    </div>
+    <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="arena">Arena</button>
+        <button class="nav-btn" data-tab="leaderboard">Leaderboard</button>
+        <button class="nav-btn" data-tab="profile">Profile</button>
+        <button class="nav-btn" data-tab="admin">Admin</button>
+    </nav>
+</header>
+
+<main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ARENA TAB -->
+    <section id="tab-arena" class="tab-panel active">
+        <!-- 1. Home / Entry -->
+        <div id="view-home" class="card-grid">
+            <div class="card hero-card">
+                <h1>Multiplayer Typing Arena</h1>
+                <p class="subtitle">Compete live with up to 8 players. Server-synchronized countdowns, real-time WPM, and anti-cheat batch validation.</p>
+                <div class="form-group">
+                    <label for="username-input">Your Racer Username</label>
+                    <input type="text" id="username-input" placeholder="e.g. speedster_alex" maxlength="30">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Create Room</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="room-type-select">Room Type</label>
+                        <select id="room-type-select">
+                            <option value="PRIVATE">Private (Invite Code)</option>
+                            <option value="PUBLIC">Public (Matchmaking)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="difficulty-select">Difficulty</label>
+                        <select id="difficulty-select">
+                            <option value="EASY">Easy</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HARD">Hard</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="max-players-select">Max Players</label>
+                        <select id="max-players-select">
+                            <option value="2">2</option>
+                            <option value="4">4</option>
+                            <option value="8" selected>8</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="btn-create-room" class="btn btn-primary">Create Room</button>
+            </div>
+
+            <div class="card">
+                <h2>Join Existing Room</h2>
+                <div class="form-group">
+                    <label for="join-code-input">Room Invite Code</label>
+                    <input type="text" id="join-code-input" placeholder="e.g. TR7K2M" maxlength="12" style="text-transform: uppercase;">
+                </div>
+                <div class="btn-group">
+                    <button id="btn-join-room" class="btn btn-secondary">Join by Code</button>
+                    <button id="btn-matchmaking" class="btn btn-accent">Quick Public Match</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Lobby & Race Arena -->
+        <div id="view-room" class="hidden">
+            <div class="card room-header">
+                <div>
+                    <span class="label">Room Code</span>
+                    <div class="room-code-row">
+                        <strong id="display-room-code" class="room-code">TR0000</strong>
+                        <button id="btn-copy-code" class="btn btn-small">Copy</button>
+                    </div>
+                </div>
+                <div class="room-meta">
+                    <span id="display-room-type" class="pill">PRIVATE</span>
+                    <span id="display-room-status" class="pill pill-status">WAITING</span>
+                    <span id="display-difficulty" class="pill">MEDIUM</span>
+                </div>
+                <div class="room-actions">
+                    <button id="btn-start-race" class="btn btn-primary hidden">Start Race</button>
+                    <button id="btn-reset-room" class="btn btn-secondary hidden">New Race</button>
+                    <button id="btn-leave-room" class="btn btn-ghost">Leave</button>
+                </div>
+            </div>
+
+            <!-- Countdown Banner -->
+            <div id="countdown-banner" class="countdown-banner hidden">
+                <span id="countdown-text">3</span>
+            </div>
+
+            <!-- Typing Area -->
+            <div class="card typing-card">
+                <div class="typing-header">
+                    <h3>Race Passage</h3>
+                    <div class="live-metrics">
+                        <span>WPM: <strong id="my-wpm">0.0</strong></span>
+                        <span>Accuracy: <strong id="my-accuracy">100.0%</strong></span>
+                        <span>Progress: <strong id="my-progress">0%</strong></span>
+                    </div>
+                </div>
+
+                <div id="passage-display" class="passage-box">
+                    Waiting for host to start the race... The passage will be revealed when GO! appears.
+                </div>
+
+                <textarea id="typing-input" class="typing-input" rows="3"
+                          placeholder="Typing is locked until the race starts..." disabled></textarea>
+
+                <div class="typing-footer">
+                    <span id="race-alert" class="race-alert"></span>
+                    <button id="btn-invalid-burst" class="btn btn-danger btn-small hidden">
+                        Simulate Invalid Burst (Demo)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Standings -->
+            <div class="card">
+                <h3>Live Standings</h3>
+                <div id="standings-list" class="standings-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEADERBOARD TAB -->
+    <section id="tab-leaderboard" class="tab-panel hidden">
+        <div class="card">
+            <div class="section-header">
+                <h2>Global Leaderboards</h2>
+                <div class="btn-group">
+                    <button class="btn btn-small period-btn active" data-period="daily">Daily</button>
+                    <button class="btn btn-small period-btn" data-period="weekly">Weekly</button>
+                    <button class="btn btn-small period-btn" data-period="monthly">Monthly</button>
+                </div>
+            </div>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Racer</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                    <th>Correct / Total</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" class="tab-panel hidden">
+        <div class="card">
+            <div class="section-header">
+                <h2>Racer Profile</h2>
+                <div class="inline-search">
+                    <input type="text" id="profile-search-input" placeholder="Enter username">
+                    <button id="btn-load-profile" class="btn btn-primary btn-small">Load Profile</button>
+                </div>
+            </div>
+            <div id="profile-stats" class="stats-grid hidden">
+                <div class="stat-box"><span class="label">Username</span><strong id="prof-username">-</strong></div>
+                <div class="stat-box"><span class="label">Total Races</span><strong id="prof-races">0</strong></div>
+                <div class="stat-box"><span class="label">Average WPM</span><strong id="prof-avg-wpm">0</strong></div>
+                <div class="stat-box"><span class="label">Best WPM</span><strong id="prof-best-wpm">0</strong></div>
+                <div class="stat-box"><span class="label">Avg Accuracy</span><strong id="prof-avg-acc">0%</strong></div>
+            </div>
+            <table class="data-table" style="margin-top: 16px;">
+                <thead>
+                <tr>
+                    <th>Race ID</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                    <th>Status</th>
+                    <th>Flagged</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody id="profile-history-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="tab-panel hidden">
+        <div class="card">
+            <div class="section-header">
+                <h2>Admin — Flagged & Suspicious Attempts</h2>
+                <button id="btn-refresh-admin" class="btn btn-secondary btn-small">Refresh</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Racer</th>
+                    <th>Race ID</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                    <th>Status</th>
+                    <th>Suspicious Reason</th>
+                    <th>Timestamp</th>
+                </tr>
+                </thead>
+                <tbody id="admin-flagged-body"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="/script.js"></script>
+</body>
+</html>
