@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeRace — Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="room.css">
+</head>
+<body>
+<div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="logo-box">⌨️</span>
+            <span class="logo-text">TypeRace</span>
+        </div>
+        <div class="nav-section">PLAY</div>
+        <nav class="side-nav">
+            <a class="side-link active" href="../room/index.html">▦ Arena</a>
+            <a class="side-link" href="../realtime/realtime.html">⚡ Live Race</a>
+            <a class="side-link" href="../scoring/scoring.html">⏱️ Solo Practice</a>
+            <a class="side-link" href="../leaderboard/leaderboard.html">🏆 Leaderboard &amp; Profile</a>
+        </nav>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+        <header class="topbar">
+            <div class="status-inline"><span class="dot-green"></span> Arena online</div>
+            <button id="btn-open-auth" class="user-chip">
+                <span id="chip-avatar" class="chip-avatar">G</span>
+                <span id="chip-label">Guest racer</span>
+                <span class="chip-caret">▾</span>
+            </button>
+        </header>
+
+        <main class="content">
+            <div id="toast" class="toast hidden"></div>
+
+            <!-- Auth Panel (Guest or Email) -->
+            <section id="auth-card" class="card auth-card hidden">
+                <div class="auth-header">
+                    <div>
+                        <h3>Sign in to TypeRace</h3>
+                        <p class="muted">Guests can join races. Players signed in with Email can also create rooms.</p>
+                    </div>
+                    <button id="btn-close-auth" class="btn-ghost btn-sm">✕</button>
+                </div>
+                <div class="auth-tabs">
+                    <button id="tab-guest" class="tab-btn active">Continue as Guest</button>
+                    <button id="tab-email" class="tab-btn">Login with Email</button>
+                </div>
+                <form id="auth-form" class="auth-form">
+                    <div class="field">
+                        <label for="auth-username">Username</label>
+                        <input type="text" id="auth-username" placeholder="e.g. alex_type" minlength="2" maxlength="30" required>
+                    </div>
+                    <div id="email-field" class="field hidden">
+                        <label for="auth-email">Email Address</label>
+                        <input type="email" id="auth-email" placeholder="alex@example.com">
+                    </div>
+                    <button type="submit" class="btn-amber">Save &amp; Continue</button>
+                </form>
+            </section>
+
+            <!-- Hero Card (Matches Screenshot) -->
+            <section class="hero-card">
+                <div class="hero-left">
+                    <div class="hero-kicker">● MULTIPLAYER TYPING ARENA</div>
+                    <h1>Ready, set,<br><span class="amber-text">type.</span></h1>
+                    <p class="hero-sub">Race the same passage against up to seven opponents. Track your speed and accuracy live.</p>
+                    <div class="hero-actions">
+                        <button id="btn-quick-match" class="btn-amber">⚡ Quick match →</button>
+                        <a href="../scoring/scoring.html" class="btn-outline">Offline Solo Practice</a>
+                    </div>
+                </div>
+                <div class="hero-keyboard" aria-hidden="true">
+                    <div class="kb-row"><span class="k">esc</span><span class="k">1</span><span class="k">2</span><span class="k">3</span><span class="k">4</span><span class="k">5</span></div>
+                    <div class="kb-row"><span class="k">tab</span><span class="k">Q</span><span class="k">W</span><span class="k key-lit">E</span><span class="k key-lit">R</span><span class="k">T</span></div>
+                    <div class="kb-row"><span class="k">caps</span><span class="k">A</span><span class="k key-lit">S</span><span class="k key-lit">D</span><span class="k">F</span><span class="k">G</span></div>
+                    <div class="kb-row"><span class="k">shift</span><span class="k">Z</span><span class="k">X</span><span class="k">C</span><span class="k">V</span><span class="k">B</span></div>
+                    <div class="kb-row"><span class="k">ctrl</span><span class="k k-space">space</span><span class="k">alt</span></div>
+                </div>
+            </section>
+
+            <!-- Choose Your Race -->
+            <div class="section-title">
+                <h2>Choose your race</h2>
+                <p class="muted">Invite friends or race the clock on your own. Idle rooms go offline after 5 minutes.</p>
+            </div>
+
+            <section class="race-grid">
+                <!-- Create Room (Email only) -->
+                <div class="card">
+                    <div class="card-icon">👥</div>
+                    <h3>Create Private Room</h3>
+                    <p id="create-role-note" class="muted small-note"></p>
+                    <div class="form-stack">
+                        <div class="field">
+                            <label for="room-type">Visibility</label>
+                            <select id="room-type">
+                                <option value="PRIVATE">Private (Invite Code)</option>
+                                <option value="PUBLIC">Public</option>
+                            </select>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="room-difficulty">Difficulty</label>
+                                <select id="room-difficulty">
+                                    <option value="EASY">Easy</option>
+                                    <option value="MEDIUM" selected>Medium</option>
+                                    <option value="HARD">Hard</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="room-max">Max Players</label>
+                                <select id="room-max">
+                                    <option value="2">2</option>
+                                    <option value="4">4</option>
+                                    <option value="8" selected>8</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="btn-create-room" class="btn-amber full-btn">Create Room</button>
+                    </div>
+                </div>
+
+                <!-- Join by Code -->
+                <div class="card">
+                    <div class="card-icon">🔑</div>
+                    <h3>Join with Invite Code</h3>
+                    <p class="muted small-note">Guests and email players can join any active room.</p>
+                    <div class="form-stack">
+                        <div class="field">
+                            <label for="join-code">Room Code</label>
+                            <input type="text" id="join-code" class="mono" placeholder="TR7K2M" maxlength="12" style="text-transform: uppercase;">
+                        </div>
+                        <button id="btn-join-code" class="btn-outline full-btn">Join Room</button>
+                    </div>
+                </div>
+
+                <!-- Solo Offline Card -->
+                <div class="card">
+                    <div class="card-icon">⏱️</div>
+                    <h3>Solo Practice (Offline)</h3>
+                    <p class="muted small-note">Practice solo anytime without a room or internet connection.</p>
+                    <a href="../scoring/scoring.html" class="btn-outline full-btn" style="margin-top: auto; text-align:center;">Open Solo Typing →</a>
+                </div>
+            </section>
+
+            <!-- Active Room Lobby -->
+            <section id="lobby-card" class="card lobby-card hidden">
+                <div class="lobby-top">
+                    <div>
+                        <div class="muted" style="font-size:12px;">ACTIVE ROOM (AUTO-OFFLINE AFTER 5 MIN IDLE)</div>
+                        <div class="code-line">
+                            <strong id="lobby-code" class="lobby-code">TR0000</strong>
+                            <button id="btn-copy-code" class="btn-ghost btn-sm">Copy</button>
+                            <span id="lobby-status" class="pill">WAITING</span>
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="../realtime/realtime.html" class="btn-amber">Enter Race Track →</a>
+                        <button id="btn-refresh-lobby" class="btn-ghost btn-sm">Refresh</button>
+                    </div>
+                </div>
+                <div id="lobby-players" class="players-grid"></div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="room.js"></script>
+</body>
+</html>
