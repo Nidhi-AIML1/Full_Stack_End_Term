@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeRace — Solo Practice (Offline)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="scoring.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="logo-box">⌨️</span>
+            <span class="logo-text">TypeRace</span>
+        </div>
+        <div class="nav-section">PLAY</div>
+        <nav class="side-nav">
+            <a class="side-link" href="../room/index.html">▦ Arena</a>
+            <a class="side-link" href="../realtime/realtime.html">⚡ Live Race</a>
+            <a class="side-link active" href="../scoring/scoring.html">⏱️ Solo Practice</a>
+            <a class="side-link" href="../leaderboard/leaderboard.html">🏆 Leaderboard &amp; Profile</a>
+        </nav>
+    </aside>
+
+    <div class="main-wrap">
+        <header class="topbar">
+            <div class="status-inline"><span class="dot-amber"></span> Offline Solo Mode</div>
+            <div class="best-pill">Solo Best: <strong id="solo-best">0.0</strong> WPM</div>
+        </header>
+
+        <main class="content">
+            <section class="card">
+                <div class="solo-header">
+                    <div>
+                        <div class="kicker">OFFLINE TYPING PRACTICE</div>
+                        <h2>Test your typing speed solo</h2>
+                    </div>
+                    <div class="controls">
+                        <select id="solo-difficulty">
+                            <option value="EASY">Easy</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HARD">Hard</option>
+                        </select>
+                        <button id="btn-new-passage" class="btn-amber">↻ New Passage</button>
+                    </div>
+                </div>
+
+                <div class="gauges-row">
+                    <div class="gauge-box"><span>WPM</span><strong id="solo-wpm">0.0</strong></div>
+                    <div class="gauge-box"><span>ACCURACY</span><strong id="solo-acc">100.0%</strong></div>
+                    <div class="gauge-box"><span>TIME</span><strong id="solo-time">0.0s</strong></div>
+                    <div class="gauge-box"><span>PROGRESS</span><strong id="solo-pct">0%</strong></div>
+                </div>
+
+                <div id="solo-passage" class="passage-box"></div>
+
+                <textarea id="solo-input" rows="3" placeholder="Start typing here — timer begins on your first keystroke..."></textarea>
+
+                <div id="solo-done" class="done-banner hidden">
+                    <span>🏁 Finished! <strong id="done-summary"></strong></span>
+                    <button id="btn-try-again" class="btn-outline">Try Another →</button>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="scoring.js"></script>
+</body>
+</html>
