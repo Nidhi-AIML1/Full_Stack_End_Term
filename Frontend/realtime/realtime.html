@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeRace — Live Race</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="realtime.css">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="logo-box">⌨️</span>
+            <span class="logo-text">TypeRace</span>
+        </div>
+        <div class="nav-section">PLAY</div>
+        <nav class="side-nav">
+            <a class="side-link" href="../room/index.html">▦ Arena</a>
+            <a class="side-link active" href="../realtime/realtime.html">⚡ Live Race</a>
+            <a class="side-link" href="../scoring/scoring.html">⏱️ Solo Practice</a>
+            <a class="side-link" href="../leaderboard/leaderboard.html">🏆 Leaderboard &amp; Profile</a>
+        </nav>
+    </aside>
+
+    <div class="main-wrap">
+        <header class="topbar">
+            <div class="status-inline"><span class="dot-green"></span> <span id="rt-ws-status">Connecting...</span></div>
+            <button id="btn-sound-toggle" class="btn-ghost btn-sm">🔊 SFX ON</button>
+        </header>
+
+        <div id="countdown-overlay" class="countdown-overlay hidden">
+            <div id="countdown-number" class="countdown-number">3</div>
+            <div class="countdown-sub">GET READY</div>
+        </div>
+
+        <main class="content">
+            <div id="no-session-card" class="card hidden">
+                <h2>No Active Room</h2>
+                <p class="muted" style="margin: 8px 0 16px;">Create or join a room in the Arena first, or try Solo Practice.</p>
+                <div style="display:flex; gap:10px;">
+                    <a href="../room/index.html" class="btn-amber">Go to Arena →</a>
+                    <a href="../scoring/scoring.html" class="btn-outline">Solo Practice</a>
+                </div>
+            </div>
+
+            <div id="arena-container" class="hidden">
+                <!-- Room Header -->
+                <section class="card room-bar">
+                    <div>
+                        <div class="muted" style="font-size:12px;">ROOM CODE</div>
+                        <div class="code-line">
+                            <strong id="rt-room-code" class="room-code">TR0000</strong>
+                            <span id="rt-room-status" class="pill">WAITING</span>
+                        </div>
+                    </div>
+                    <div class="bar-right">
+                        <span class="muted">Racer: <strong id="rt-username" style="color:var(--text)">-</strong></span>
+                        <button id="btn-start-race" class="btn-amber hidden">Start Race</button>
+                        <button id="btn-reset-room" class="btn-outline hidden">New Race</button>
+                    </div>
+                </section>
+
+                <!-- Victory Banner -->
+                <section id="victory-banner" class="card victory-banner hidden">
+                    <div>
+                        <strong style="color:var(--amber); font-size:1.1rem;">🏁 Race Finished</strong>
+                        <p class="muted" style="font-size:0.88rem;">Results saved to the leaderboard.</p>
+                    </div>
+                    <a href="../leaderboard/leaderboard.html" class="btn-amber">View Leaderboard →</a>
+                </section>
+
+                <!-- Race Track -->
+                <section class="card">
+                    <div class="section-top">
+                        <h3>Race Track</h3>
+                        <span class="muted" style="font-size:12px;">🏁 FINISH</span>
+                    </div>
+                    <div id="standings-list" class="track-lanes"></div>
+                </section>
+
+                <!-- Typing Box -->
+                <section class="card">
+                    <div class="section-top">
+                        <h3>Passage</h3>
+                        <div class="gauges">
+                            <span>WPM <strong id="my-wpm">0.0</strong></span>
+                            <span>ACC <strong id="my-acc">100.0%</strong></span>
+                            <span>PROG <strong id="my-pct">0%</strong></span>
+                        </div>
+                    </div>
+                    <div id="passage-display" class="passage-box">
+                        Waiting for host to start the countdown...
+                    </div>
+                    <textarea id="typing-input" rows="3" placeholder="Typing unlocks when GO! appears..." disabled></textarea>
+                    <div id="race-alert" class="race-alert"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="realtime.js"></script>
+</body>
+</html>
